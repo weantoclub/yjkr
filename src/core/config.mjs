@@ -32,3 +32,27 @@ export const DEFAULT_CONFIG = {
     indexFields: ['id', 'title', 'source', 'category', 'path', 'sha256', 'size'],
   },
 };
+
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function requireString(value, key) {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw invalidConfig(`Config "${key}" must be a non-empty string`);
+  }
+  return value;
+}
+
+function requireRelativePath(value, key) {
+  try {
+    return normalizeRelativePath(requireString(value, key), key);
+  } catch (error) {
+    throw invalidConfig(`Config "${key}" is invalid: ${error.message}`);
+  }
+}
+
+/**
+ * Validate and normalize a toolchain config object.
+ * All path fields are normalized to POSIX relative paths and checked for escapes.
+ */
