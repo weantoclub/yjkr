@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "root": ".",
+  "contentDir": "content",
+  "articlesDir": "content/articles",
+  "manifestFile": "content/manifest.json",
+  "outputDir": "dist",
+  "indexFile": "dist/index.json",
+  "build": {
+    "schemaVersion": 1,
+    "idPrefix": "art-",
+    "idHexLength": 12,
+    "titleMarker": "✅",
+    "sortLocale": "zh-Hans-CN",
+    "prettyJson": true,
+    "includeCategories": true,
+    "indexFields": ["id", "title", "source", "category", "path", "sha256", "size"]
+  }
+}
