@@ -1,0 +1,21 @@
+{
+  "name": "yjkr-content-toolchain",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Modular content manifest and index toolchain for the yjkr article corpus",
+  "bin": {
+    "yjkr": "./src/cli/main.mjs"
+  },
+  "scripts": {
+    "build": "node src/cli/main.mjs build",
+    "verify": "node src/cli/main.mjs verify",
+    "index": "node src/cli/main.mjs index",
+    "inspect": "node src/cli/main.mjs inspect",
+    "test": "node --test",
+    "test:legacy": "node scripts/migrate-content/migrate.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
