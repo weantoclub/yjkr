@@ -1,14 +1,3 @@
-import { createHash } from 'node:crypto';
-import path from 'node:path';
-
-export const SCHEMA_VERSION = 1;
-export const ID_PREFIX = 'art-';
-export const ID_HEX_LENGTH = 12;
-export const MANIFEST_FILENAME = 'manifest.json';
-export const ARTICLES_DIR = 'content/articles';
-
-const CHECKMARK = '✅';
-
 /**
  * Compute the SHA-256 digest of a file's raw bytes (no normalization).
  */
