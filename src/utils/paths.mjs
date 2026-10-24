@@ -35,3 +35,15 @@ export function safeJoin(root, relativePath, label = 'path') {
 }
 
 /** Check whether a relative path is contained in a relative directory. */
+export function isInsideDir(relativePath, relativeDir) {
+  const file = normalizeRelativePath(relativePath);
+  const dir = normalizeRelativePath(relativeDir).replace(/\/$/, '');
+  return file === dir || file.startsWith(`${dir}/`);
+}
+
+/** Resolve a project-relative config path against root. */
+export function resolveFromRoot(root, relativePath, label = 'path') {
+  return safeJoin(root, relativePath, label);
+}
+
+/** Ensure a directory exists, creating parents as needed. */
