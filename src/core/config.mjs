@@ -56,3 +56,32 @@ function requireRelativePath(value, key) {
  * Validate and normalize a toolchain config object.
  * All path fields are normalized to POSIX relative paths and checked for escapes.
  */
+export function validateConfig(input) {
+  if (!isPlainObject(input)) {
+    throw invalidConfig('Config must be a JSON object');
+  }
+  if (input.version !== CONFIG_VERSION) {
+    throw invalidConfig(`Unsupported config version: ${String(input.version)}`);
+  }
+  const config = {
+    version: CONFIG_VERSION,
+    root: requireRelativePath(input.root ?? '.', 'root'),
+    contentDir: requireRelativePath(input.contentDir, 'contentDir'),
+    articlesDir: requireRelativePath(input.articlesDir, 'articlesDir'),
+    manifestFile: requireRelativePath(input.manifestFile, 'manifestFile'),
+    outputDir: requireRelativePath(input.outputDir, 'outputDir'),
+    indexFile: requireRelativePath(input.indexFile, 'indexFile'),
+    build: validateBuildOptions(input.build),
+  };
+  if (!config.articlesDir.startsWith(`${config.contentDir}/`)) {
+    throw invalidConfig('Config "articlesDir" must be inside "contentDir"');
+  }
+  if (!config.manifestFile.startsWith(`${config.contentDir}/`)) {
+    throw invalidConfig('Config "manifestFile" must be inside "contentDir"');
+  }
+  if (!config.indexFile.startsWith(`${config.outputDir}/`)) {
+    throw invalidConfig('Config "indexFile" must be inside "outputDir"');
+  }
+  return config;
+}
+
