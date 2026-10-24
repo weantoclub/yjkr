@@ -47,3 +47,16 @@ export function resolveFromRoot(root, relativePath, label = 'path') {
 }
 
 /** Ensure a directory exists, creating parents as needed. */
+export function ensureDir(dirPath) {
+  fs.mkdirSync(dirPath, { recursive: true });
+  return dirPath;
+}
+
+/** Return POSIX relative path of target from root, rejecting escapes. */
+export function relativeToRoot(root, target) {
+  const rel = path.relative(path.resolve(root), path.resolve(target));
+  if (rel.startsWith('..') || path.isAbsolute(rel)) {
+    throw invalidPath(`Path is outside the project root: ${target}`);
+  }
+  return toPosix(rel);
+}
