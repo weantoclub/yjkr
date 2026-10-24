@@ -85,3 +85,53 @@ export function validateConfig(input) {
   return config;
 }
 
+function validateBuildOptions(input) {
+  if (!isPlainObject(input)) {
+    throw invalidConfig('Config "build" must be an object');
+  }
+  if (input.schemaVersion !== SCHEMA_VERSION) {
+    throw invalidConfig(`Unsupported build.schemaVersion: ${String(input.schemaVersion)}`);
+  }
+  const idPrefix = requireString(input.idPrefix, 'build.idPrefix');
+  const idHexLength = input.idHexLength;
+  if (!Number.isInteger(idHexLength) || idHexLength < 4 || idHexLength > 64) {
+    throw invalidConfig('Config "build.idHexLength" must be an integer between 4 and 64');
+  }
+  const titleMarker = requireString(input.titleMarker, 'build.titleMarker');
+  const sortLocale = requireString(input.sortLocale, 'build.sortLocale');
+  if (typeof input.prettyJson !== 'boolean') {
+    throw invalidConfig('Config "build.prettyJson" must be a boolean');
+  }
+  if (typeof input.includeCategories !== 'boolean') {
+    throw invalidConfig('Config "build.includeCategories" must be a boolean');
+  }
+  if (!Array.isArray(input.indexFields) || input.indexFields.length === 0) {
+    throw invalidConfig('Config "build.indexFields" must be a non-empty array');
+  }
+  const seen = new Set();
+  for (const field of input.indexFields) {
+    if (!ALLOWED_INDEX_FIELDS.includes(field)) {
+      throw invalidConfig(`Unsupported index field: ${String(field)}`);
+    }
+    if (seen.has(field)) {
+      throw invalidConfig(`Duplicate index field: ${field}`);
+    }
+    seen.add(field);
+  }
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    idPrefix,
+    idHexLength,
+    titleMarker,
+    sortLocale,
+    prettyJson: input.prettyJson,
+    includeCategories: input.includeCategories,
+    indexFields: [...input.indexFields],
+  };
+}
+
+/**
+ * Load config/toolchain.json relative to the project root.
+ * When an explicit configPath is supplied it must exist; otherwise defaults are used
+ * if the default file is absent (useful for minimal temporary test roots).
+ */
