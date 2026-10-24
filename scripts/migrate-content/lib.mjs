@@ -1,5 +1,6 @@
 /**
- * Compute the SHA-256 digest of a file's raw bytes (no normalization).
+ * Backward-compatible facade for the legacy migration script.
+ * Implementation now lives in src/core/* and src/utils/*.
  */
 export function hashBuffer(buffer) {
   return createHash('sha256').update(buffer).digest('hex');
