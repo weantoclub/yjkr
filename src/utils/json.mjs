@@ -1,0 +1,26 @@
+import fs from 'node:fs';
+import { ensureDir } from './paths.mjs';
+
+/** Parse JSON text with a contextual error message. */
+export function parseJson(text, label = 'JSON') {
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    throw new Error(`${label} is not valid JSON: ${error.message}`);
+  }
+}
+
+/** Serialize JSON deterministically with optional pretty printing. */
+export function formatJson(value, { pretty = true } = {}) {
+  return `${JSON.stringify(value, null, pretty ? 2 : 0)}\n`;
+}
+
+export function readJsonFile(filePath, fsImpl = fs, label = 'JSON') {
+  return parseJson(fsImpl.readFileSync(filePath, 'utf8'), label);
+}
+
+export function writeJsonFile(filePath, value, { pretty = true, fsImpl = fs } = {}) {
+  ensureDir(filePath.replace(/[/\\][^/\\]+$/, ''));
+  fsImpl.writeFileSync(filePath, formatJson(value, { pretty }), 'utf8');
+  return filePath;
+}
