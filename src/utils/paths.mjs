@@ -23,3 +23,15 @@ export function normalizeRelativePath(input, label = 'path') {
 }
 
 /** Join a root directory with a relative path, ensuring the result stays inside root. */
+export function safeJoin(root, relativePath, label = 'path') {
+  const normalized = normalizeRelativePath(relativePath, label);
+  const resolvedRoot = path.resolve(root);
+  const resolved = path.resolve(resolvedRoot, normalized);
+  const rel = path.relative(resolvedRoot, resolved);
+  if (rel === '' || rel.startsWith('..') || path.isAbsolute(rel)) {
+    throw invalidPath(`${label} escapes the project root: ${relativePath}`);
+  }
+  return resolved;
+}
+
+/** Check whether a relative path is contained in a relative directory. */
