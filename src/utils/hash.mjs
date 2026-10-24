@@ -19,3 +19,23 @@ export function hashFile(filePath, fsImpl = fs) {
 export function isValidSha256(value) {
   return typeof value === 'string' && SHA256_HEX_RE.test(value);
 }
+
+/**
+ * Derive a deterministic, content-addressed stable ID.
+ * Uses longer hex prefixes automatically if a collision is detected.
+ */
+export function makeStableId(sha256, usedIds = new Set(), options = {}) {
+  const prefix = options.idPrefix ?? ID_PREFIX;
+  const minLength = options.idHexLength ?? ID_HEX_LENGTH;
+  if (!isValidSha256(sha256)) {
+    throw new Error(`Invalid SHA-256 digest: ${String(sha256)}`);
+  }
+  if (!Number.isInteger(minLength) || minLength < 4 || minLength > sha256.length) {
+    throw new Error(`Invalid idHexLength: ${String(minLength)}`);
+  }
+  for (let length = minLength; length <= sha256.length; length += 2) {
+    const candidate = `${prefix}${sha256.slice(0, length)}`;
+    if (!usedIds.has(candidate)) return candidate;
+  }
+  throw new Error(`Unable to allocate a collision-free ID for ${sha256}`);
+}
