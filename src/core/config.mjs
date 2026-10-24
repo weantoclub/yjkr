@@ -135,3 +135,37 @@ function validateBuildOptions(input) {
  * When an explicit configPath is supplied it must exist; otherwise defaults are used
  * if the default file is absent (useful for minimal temporary test roots).
  */
+export function loadConfig({ root = '.', configPath = null, fsImpl = fs } = {}) {
+  const relativeConfigPath = configPath
+    ? normalizeRelativePath(configPath, 'configPath')
+    : DEFAULT_CONFIG_FILE;
+  const explicit = configPath !== null;
+  const absoluteConfig = resolveFromRoot(root, relativeConfigPath, 'configPath');
+  if (!fsImpl.existsSync(absoluteConfig)) {
+    if (explicit) {
+      throw invalidConfig(`Missing config file: ${relativeConfigPath}`);
+    }
+    return validateConfig(DEFAULT_CONFIG);
+  }
+  const raw = readJsonFile(absoluteConfig, fsImpl, `Config (${relativeConfigPath})`);
+  return validateConfig(raw);
+}
+
+/** Resolve all configured paths against the absolute project root. */
+export function resolvePaths(config, root = '.') {
+  const validated = isPlainObject(config) && config.build ? config : validateConfig(config);
+  const rootDir = typeof root === 'string' && root !== '.' ? root : validated.root;
+  try {
+    return {
+      root: rootDir,
+      configFile: resolveFromRoot(rootDir, DEFAULT_CONFIG_FILE, 'configFile'),
+      contentDir: resolveFromRoot(rootDir, validated.contentDir, 'contentDir'),
+      articlesDir: resolveFromRoot(rootDir, validated.articlesDir, 'articlesDir'),
+      manifestFile: resolveFromRoot(rootDir, validated.manifestFile, 'manifestFile'),
+      outputDir: resolveFromRoot(rootDir, validated.outputDir, 'outputDir'),
+      indexFile: resolveFromRoot(rootDir, validated.indexFile, 'indexFile'),
+    };
+  } catch (error) {
+    throw invalidPath(`Unable to resolve configured paths: ${error.message}`);
+  }
+}
