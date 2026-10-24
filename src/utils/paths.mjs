@@ -8,3 +8,18 @@ export function toPosix(input) {
 }
 
 /** Normalize a relative path to POSIX form, rejecting absolute paths and escapes. */
+export function normalizeRelativePath(input, label = 'path') {
+  if (typeof input !== 'string' || input.trim() === '') {
+    throw invalidPath(`${label} must be a non-empty string`);
+  }
+  if (path.isAbsolute(input) || /^[a-zA-Z]:/.test(input)) {
+    throw invalidPath(`${label} must be relative to the project root: ${input}`);
+  }
+  const normalized = toPosix(path.normalize(input)).replace(/^\.\//, '');
+  if (normalized === '.' || normalized === '..' || normalized.startsWith('../')) {
+    throw invalidPath(`${label} escapes the project root: ${input}`);
+  }
+  return normalized;
+}
+
+/** Join a root directory with a relative path, ensuring the result stays inside root. */
