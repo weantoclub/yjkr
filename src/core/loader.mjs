@@ -117,3 +117,17 @@ export function loadLegacyArticles(root, config, { fsImpl = fs, now = new Date()
   });
   return { manifest, payloads };
 }
+
+/** Persist a corpus (manifest + article bodies) into configured directories. */
+export function saveCorpus({ root = '.', config, manifest, payloads, fsImpl = fs }) {
+  ensureDir(resolveFromRoot(root, config.articlesDir, 'articlesDir'));
+  for (const { entry, buffer } of payloads) {
+    const absolute = resolveFromRoot(root, entry.path, 'entry.path');
+    fsImpl.writeFileSync(absolute, buffer);
+  }
+  writeManifest(resolveFromRoot(root, config.manifestFile, 'manifestFile'), manifest, {
+    fsImpl,
+    articlesDir: config.articlesDir,
+  });
+  return manifest;
+}
