@@ -26,3 +26,69 @@ export function buildManifest(generatedAt, articles, { sortLocale = 'zh-Hans-CN'
     articles: sorted,
   };
 }
+
+/** Verify manifest structure, required fields, hashes and uniqueness. */
+export function validateManifest(manifest, { articlesDir = ARTICLES_DIR } = {}) {
+  if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
+    throw invalidManifest('Manifest must be a JSON object');
+  }
+  if (manifest.schemaVersion !== SCHEMA_VERSION) {
+    throw invalidManifest(`Unsupported manifest schemaVersion: ${String(manifest.schemaVersion)}`);
+  }
+  if (!Array.isArray(manifest.articles)) {
+    throw invalidManifest('Manifest "articles" must be an array');
+  }
+
+  const seenIds = new Set();
+  const seenNames = new Set();
+  const seenPaths = new Set();
+  for (const [index, entry] of manifest.articles.entries()) {
+    const prefix = `Manifest article #${index}`;
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      throw invalidManifest(`${prefix} is not an object`);
+    }
+    for (const key of REQUIRED_ENTRY_FIELDS) {
+      if (typeof entry[key] !== 'string' || !entry[key]) {
+        throw invalidManifest(`${prefix} missing string field "${key}"`);
+      }
+    }
+    if (!isValidSha256(entry.sha256)) {
+      throw invalidManifest(`${prefix} has an invalid sha256`);
+    }
+    if (entry.size !== undefined) {
+      if (!Number.isInteger(entry.size) || entry.size < 0) {
+        throw invalidManifest(`${prefix} has an invalid size`);
+      }
+    }
+    if (entry.category !== undefined && entry.category !== null && typeof entry.category !== 'string') {
+      throw invalidManifest(`${prefix} has an invalid category`);
+    }
+    let relativePath;
+    try {
+      relativePath = normalizeRelativePath(entry.path, `${prefix}.path`);
+    } catch (error) {
+      throw invalidManifest(`${prefix} has an invalid path: ${error.message}`);
+    }
+    if (articlesDir && !relativePath.startsWith(`${normalizeRelativePath(articlesDir)}/`)) {
+      throw invalidManifest(`${prefix} path is outside articlesDir: ${relativePath}`);
+    }
+    if (seenIds.has(entry.id)) {
+      throw invalidManifest(`Manifest contains duplicate id: ${entry.id}`);
+    }
+    if (seenNames.has(entry.originalFilename)) {
+      throw invalidManifest(`Manifest contains duplicate originalFilename: ${entry.originalFilename}`);
+    }
+    if (seenPaths.has(relativePath)) {
+      throw invalidManifest(`Manifest contains duplicate path: ${relativePath}`);
+    }
+    seenIds.add(entry.id);
+    seenNames.add(entry.originalFilename);
+    seenPaths.add(relativePath);
+  }
+  if (manifest.count !== manifest.articles.length) {
+    throw invalidManifest(
+      `Manifest count (${manifest.count}) does not match articles length (${manifest.articles.length})`,
+    );
+  }
+  return manifest;
+}
