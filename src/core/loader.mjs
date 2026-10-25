@@ -131,3 +131,7 @@ export function saveCorpus({ root = '.', config, manifest, payloads, fsImpl = fs
   });
   return manifest;
 }
+
+export function hashArticleFile(filePath, fsImpl = fs) {
+  return hashFile(filePath, fsImpl);
+}
