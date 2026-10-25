@@ -92,3 +92,12 @@ export function validateManifest(manifest, { articlesDir = ARTICLES_DIR } = {}) 
   }
   return manifest;
 }
+
+export function deserializeManifest(text, options = {}) {
+  return validateManifest(parseJson(text, 'Manifest'), options);
+}
+
+export function serializeManifest(manifest, options = {}) {
+  validateManifest(manifest, options);
+  return `${JSON.stringify(manifest, null, 2)}\n`;
+}
