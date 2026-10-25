@@ -75,3 +75,45 @@ export function loadCorpus({
   }
   return { manifest, articles, manifestPath };
 }
+
+/** Collect artifact metadata from a directory of legacy root-level Markdown files. */
+export function loadLegacyArticles(root, config, { fsImpl = fs, now = new Date() } = {}) {
+  const rootFiles = listRootArticles(root, fsImpl, config.build.sortLocale);
+  if (rootFiles.length === 0) {
+    throw invalidPath('No root-level Markdown articles found to import');
+  }
+  const usedIds = new Set();
+  const entries = [];
+  const payloads = [];
+
+  for (const originalFilename of rootFiles) {
+    const parsed = parseArticleFilename(originalFilename);
+    const buffer = fsImpl.readFileSync(resolveFromRoot(root, originalFilename, 'originalFilename'));
+    const sha256 = hashBuffer(buffer);
+    const id = makeStableId(sha256, usedIds, {
+      idPrefix: config.build.idPrefix,
+      idHexLength: config.build.idHexLength,
+    });
+    usedIds.add(id);
+    const relativePath = toPosix(`${normalizeRelativePath(config.articlesDir)}/${id}.md`);
+    const entry = {
+      id,
+      originalFilename,
+      path: relativePath,
+      sha256,
+      title: extractTitle(buffer.toString('utf8'), parsed.titleFromFilename, {
+        marker: config.build.titleMarker,
+      }),
+      source: parsed.source,
+      category: parsed.category,
+      size: buffer.length,
+    };
+    entries.push(entry);
+    payloads.push({ entry, buffer });
+  }
+
+  const manifest = buildManifest(now.toISOString(), entries, {
+    sortLocale: config.build.sortLocale,
+  });
+  return { manifest, payloads };
+}
