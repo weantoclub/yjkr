@@ -49,3 +49,9 @@ export function buildArticleIndex({ root = '.', configPath = null, fsImpl = fs, 
   const { manifest } = toolchain.loadCorpus();
   return toolchain.generateIndex(manifest, { generatedAt });
 }
+
+export function verifyCorpus({ root = '.', configPath = null, fsImpl = fs } = {}) {
+  const toolchain = createToolchain({ root, configPath, fsImpl });
+  return toolchain.loadCorpus();
+}
+
