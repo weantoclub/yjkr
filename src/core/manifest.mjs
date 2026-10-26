@@ -101,3 +101,12 @@ export function serializeManifest(manifest, options = {}) {
   validateManifest(manifest, options);
   return `${JSON.stringify(manifest, null, 2)}\n`;
 }
+
+export function readManifest(manifestPath, { fsImpl = fs, ...options } = {}) {
+  return deserializeManifest(fsImpl.readFileSync(manifestPath, 'utf8'), options);
+}
+
+export function writeManifest(manifestPath, manifest, { fsImpl = fs, ...options } = {}) {
+  fsImpl.writeFileSync(manifestPath, serializeManifest(manifest, options), 'utf8');
+  return manifestPath;
+}
