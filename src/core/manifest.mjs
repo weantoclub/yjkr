@@ -110,3 +110,29 @@ export function writeManifest(manifestPath, manifest, { fsImpl = fs, ...options 
   fsImpl.writeFileSync(manifestPath, serializeManifest(manifest, options), 'utf8');
   return manifestPath;
 }
+
+/** List root-level legacy Markdown articles sorted deterministically. */
+export function listRootArticles(rootDir, fsImpl = fs, sortLocale = 'zh-Hans-CN') {
+  return fsImpl
+    .readdirSync(rootDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
+    .map((entry) => entry.name)
+    .sort((a, b) => a.localeCompare(b, sortLocale));
+}
+
+/** List stored article IDs in a directory. */
+export function listArticleFiles(articlesDir, fsImpl = fs) {
+  return fsImpl
+    .readdirSync(articlesDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
+    .map((entry) => entry.name)
+    .sort();
+}
+
+/** Resolve manifest-relative paths safely against the project root. */
+export function resolveArticlePath(root, entry, config) {
+  const articlesDir = config?.articlesDir ?? ARTICLES_DIR;
+  return resolveFromRoot(root, entry.path, 'article.path');
+}
+
+export { SHA256_HEX_RE };
