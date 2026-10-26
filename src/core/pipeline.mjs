@@ -55,3 +55,9 @@ export function verifyCorpus({ root = '.', configPath = null, fsImpl = fs } = {}
   return toolchain.loadCorpus();
 }
 
+export function importLegacyCorpus({ root = '.', configPath = null, fsImpl = fs, now = new Date() } = {}) {
+  const toolchain = createToolchain({ root, configPath, fsImpl });
+  const { manifest, payloads } = toolchain.loadLegacyArticles({ now });
+  toolchain.saveCorpus({ manifest, payloads });
+  return manifest;
+}
