@@ -43,3 +43,9 @@ export function createToolchain({ root = '.', configPath = null, fsImpl = fs } =
     relativeToRoot: (target) => relativeToRoot(paths.root, target),
   };
 }
+
+export function buildArticleIndex({ root = '.', configPath = null, fsImpl = fs, generatedAt } = {}) {
+  const toolchain = createToolchain({ root, configPath, fsImpl });
+  const { manifest } = toolchain.loadCorpus();
+  return toolchain.generateIndex(manifest, { generatedAt });
+}
