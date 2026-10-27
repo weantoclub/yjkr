@@ -72,3 +72,37 @@ export function validateSlug(value) {
   }
   return { valid: true, value: slug };
 }
+
+/** Validate a complete metadata object; throws ToolchainError on bad shapes. */
+export function validateMetadata(metadata) {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
+    throw invalidMetadata('Metadata must be a plain object');
+  }
+  for (const key of Object.keys(metadata)) {
+    if (!METADATA_FIELDS.includes(key) && key !== 'schemaVersion') {
+      throw invalidMetadata(`Unsupported metadata field: ${key}`);
+    }
+  }
+  for (const key of ['title', 'column', 'topic', 'source', 'slug', 'status']) {
+    if (metadata[key] !== undefined && metadata[key] !== null && typeof metadata[key] !== 'string') {
+      throw invalidMetadata(`Metadata "${key}" must be a string`);
+    }
+  }
+  if (metadata.title !== undefined && !metadata.title?.trim()) {
+    throw invalidMetadata('Metadata "title" must not be empty');
+  }
+  if (metadata.year !== undefined && metadata.year !== null) {
+    const result = validateYear(metadata.year);
+    if (!result.valid) throw invalidMetadata(result.reason, { year: result.value });
+  }
+  if (metadata.slug !== undefined && metadata.slug !== null) {
+    const result = validateSlug(metadata.slug);
+    if (!result.valid) throw invalidMetadata(result.reason, { slug: result.value });
+  }
+  if (metadata.status !== undefined && !ALLOWED_STATUSES.includes(metadata.status)) {
+    throw invalidMetadata(
+      `Invalid status "${String(metadata.status)}" (allowed: ${ALLOWED_STATUSES.join(', ')})`,
+    );
+  }
+  return metadata;
+}
