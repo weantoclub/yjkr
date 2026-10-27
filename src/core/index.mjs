@@ -50,3 +50,18 @@ export function validateIndex(index) {
   }
   return index;
 }
+
+/** Write dist/index.json for a manifest, returning the generated index. */
+export function generateIndex({
+  manifest,
+  config,
+  root = '.',
+  fsImpl = fs,
+  generatedAt = new Date().toISOString(),
+}) {
+  const index = validateIndex(buildIndex(manifest, config, { generatedAt }));
+  const outputPath = resolveFromRoot(root, config.indexFile, 'indexFile');
+  ensureDir(resolveFromRoot(root, config.outputDir, 'outputDir'));
+  fsImpl.writeFileSync(outputPath, formatJson(index, { pretty: config.build.prettyJson }), 'utf8');
+  return { index, outputPath };
+}
