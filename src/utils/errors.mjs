@@ -23,6 +23,10 @@ export function invalidPath(message, details = null) {
   return new ToolchainError(message, 'INVALID_PATH', details);
 }
 
+export function invalidMetadata(message, details = null) {
+  return new ToolchainError(message, 'INVALID_METADATA', details);
+}
+
 export function isToolchainError(error) {
   return error instanceof ToolchainError;
 }
