@@ -53,3 +53,22 @@ export function validateYear(value, { minYear = MIN_YEAR, maxYear = MAX_YEAR } =
   }
   return { valid: true, value: year };
 }
+
+/** Validate a slug against the portable lowercase kebab-case rule. */
+export function validateSlug(value) {
+  if (typeof value !== 'string' || value.trim() === '') {
+    return { valid: false, value: String(value ?? ''), reason: 'slug must be a non-empty string' };
+  }
+  const slug = value.trim();
+  if (ILLEGAL_SLUG_CHARS_RE.test(slug)) {
+    return { valid: false, value: slug, reason: 'slug contains illegal characters' };
+  }
+  if (!SLUG_RE.test(slug)) {
+    return {
+      valid: false,
+      value: slug,
+      reason: 'slug must be lowercase kebab-case letters and digits',
+    };
+  }
+  return { valid: true, value: slug };
+}
