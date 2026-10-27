@@ -33,3 +33,20 @@ export function buildIndex(manifest, config, { generatedAt = new Date().toISOStr
   if (categories !== undefined) index.categories = categories;
   return index;
 }
+
+/** Validate the shape of a generated index document. */
+export function validateIndex(index) {
+  if (!index || typeof index !== 'object' || Array.isArray(index)) {
+    throw invalidConfig('Index must be a JSON object');
+  }
+  if (index.schemaVersion !== INDEX_SCHEMA_VERSION) {
+    throw invalidConfig(`Unsupported index schemaVersion: ${String(index.schemaVersion)}`);
+  }
+  if (!Array.isArray(index.articles)) {
+    throw invalidConfig('Index "articles" must be an array');
+  }
+  if (index.count !== index.articles.length) {
+    throw invalidConfig(`Index count (${index.count}) does not match articles length`);
+  }
+  return index;
+}
