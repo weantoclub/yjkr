@@ -44,3 +44,25 @@ export function parseCliArgs(argv) {
   }
   return options;
 }
+
+export function printUsage(io = console) {
+  io.log(`yjkr content toolchain
+
+Usage:
+  node src/cli/main.mjs <command> [options]
+
+Commands:
+  build     Verify the corpus and generate the index (default)
+  verify    Validate config, manifest and article integrity
+  index     Generate the index from an already verified manifest
+  inspect   Show manifest summary or details for one article ID
+  help      Show this help
+
+Options:
+  --root <dir>        Project root directory (default: current directory)
+  --config <file>     Config file relative to root (default: config/toolchain.json)
+  --pretty <bool>     Override pretty JSON output for generated files
+  --quiet, -q         Suppress success output
+  --help, -h          Show this help
+`);
+}
