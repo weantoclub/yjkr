@@ -106,3 +106,17 @@ export function validateMetadata(metadata) {
   }
   return metadata;
 }
+
+/** Create a normalized metadata object with all schema fields present. */
+export function createMetadata(overrides = {}) {
+  return {
+    schemaVersion: METADATA_SCHEMA_VERSION,
+    title: overrides.title ?? '',
+    year: overrides.year ?? null,
+    column: overrides.column ?? null,
+    topic: overrides.topic ?? null,
+    source: overrides.source ?? null,
+    slug: overrides.slug ?? '',
+    status: overrides.status ?? DEFAULT_STATUS,
+  };
+}
