@@ -80,3 +80,24 @@ export function stringifyFrontmatter(metadata) {
 }
 
 /** Replace or prepend front-matter while preserving the article body verbatim. */
+export function writeFrontmatter(content, metadata) {
+  const { body } = parseFrontmatter(content);
+  return `${stringifyFrontmatter(metadata)}\n${body.replace(/^\n+/, '')}`;
+}
+
+/** Extract a normalized metadata object from a document, if front-matter is valid. */
+export function readMetadata(content) {
+  const parsed = parseFrontmatter(content);
+  if (!parsed.hasFrontmatter) {
+    throw invalidMetadata('Article has no front-matter', { errors: parsed.errors });
+  }
+  if (parsed.errors.length > 0) {
+    throw invalidMetadata('Article has invalid front-matter', { errors: parsed.errors });
+  }
+  const metadata = createMetadata(parsed.fields);
+  if (parsed.fields.year !== undefined && parsed.fields.year !== '') {
+    metadata.year = Number(parsed.fields.year);
+  }
+  validateMetadata(metadata);
+  return { metadata, body: parsed.body };
+}
