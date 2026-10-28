@@ -62,3 +62,21 @@ function quoteValue(value) {
   }
   return text;
 }
+
+/** Build a valid front-matter block from a metadata object. */
+export function stringifyFrontmatter(metadata) {
+  const validated = validateMetadata(metadata);
+  const lines = [FRONTMATTER_DELIMITER, `schemaVersion: ${METADATA_SCHEMA_VERSION}`];
+  for (const key of METADATA_FIELDS) {
+    const value = validated[key];
+    if (value === null || value === undefined || value === '') {
+      lines.push(`${key}:`);
+    } else {
+      lines.push(`${key}: ${quoteValue(value)}`);
+    }
+  }
+  lines.push(FRONTMATTER_DELIMITER);
+  return `${lines.join('\n')}\n`;
+}
+
+/** Replace or prepend front-matter while preserving the article body verbatim. */
