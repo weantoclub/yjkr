@@ -47,3 +47,18 @@ export function parseFrontmatter(content) {
   const body = lines.slice(closeIndex + 1).join('\n').replace(/^\n/, '');
   return { hasFrontmatter: true, fields, body, errors };
 }
+
+function unquote(value) {
+  if (value.length >= 2 && ((value[0] === '"' && value.at(-1) === '"') || (value[0] === "'" && value.at(-1) === "'"))) {
+    return value.slice(1, -1);
+  }
+  return value;
+}
+
+function quoteValue(value) {
+  const text = String(value);
+  if (text === '' || /[:#\n\r]|^[\s]|[\s]$/.test(text) || /^[\[\]{}&*!|>'"%@`]/.test(text)) {
+    return JSON.stringify(text);
+  }
+  return text;
+}
