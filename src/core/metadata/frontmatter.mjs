@@ -8,3 +8,42 @@ import {
 import { invalidMetadata } from '../../utils/errors.mjs';
 
 /** Split a Markdown document into front-matter fields and body text. */
+export function parseFrontmatter(content) {
+  const text = String(content ?? '').replace(/^\uFEFF/, '');
+  const lines = text.split(/\r?\n/);
+  if (lines[0]?.trim() !== FRONTMATTER_DELIMITER) {
+    return { hasFrontmatter: false, fields: {}, body: text, errors: [] };
+  }
+  const closeIndex = lines.findIndex((line, index) => index > 0 && line.trim() === FRONTMATTER_DELIMITER);
+  if (closeIndex === -1) {
+    return {
+      hasFrontmatter: true,
+      fields: {},
+      body: text,
+      errors: ['Unterminated front-matter block (missing closing "---")'],
+    };
+  }
+  const fields = {};
+  const errors = [];
+  for (const [index, line] of lines.slice(1, closeIndex).entries()) {
+    if (line.trim() === '') continue;
+    const match = line.match(/^([a-zA-Z][a-zA-Z0-9_]*)\s*:\s*(.*)$/);
+    if (!match) {
+      errors.push(`Malformed front-matter line ${index + 2}: ${line.trim()}`);
+      continue;
+    }
+    const [, key, rawValue] = match;
+    if (!METADATA_FIELDS.includes(key) && key !== 'schemaVersion') {
+      errors.push(`Unknown front-matter field "${key}"`);
+      continue;
+    }
+    const value = unquote(rawValue.trim());
+    if (key in fields) {
+      errors.push(`Duplicate front-matter field "${key}"`);
+      continue;
+    }
+    fields[key] = value;
+  }
+  const body = lines.slice(closeIndex + 1).join('\n').replace(/^\n/, '');
+  return { hasFrontmatter: true, fields, body, errors };
+}
