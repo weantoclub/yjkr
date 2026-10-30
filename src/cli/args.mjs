@@ -20,7 +20,9 @@ export function parseCliArgs(argv) {
       options.help = true;
     } else if (arg === '--quiet' || arg === '-q') {
       options.quiet = true;
-    } else if (arg === '--root' || arg === '--config' || arg === '--pretty') {
+    } else if (arg === '--write') {
+      options.write = true;
+    } else if (arg === '--report' || arg === '--root' || arg === '--config' || arg === '--pretty') {
       const value = argv[i + 1];
       if (!value || value.startsWith('--')) {
         throw new Error(`${arg} requires a value`);
