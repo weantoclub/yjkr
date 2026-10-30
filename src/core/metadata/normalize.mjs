@@ -142,3 +142,85 @@ export function normalizeEntry({
     changed: !parsed.hasFrontmatter || parsed.errors.length > 0 || !slugResult.valid,
   };
 }
+
+/**
+ * Normalize all manifests entries, producing a conflict report and (optionally) new files.
+ * Historical article files are never overwritten: writes are additive under outputDir.
+ */
+export function normalizeCorpus({
+  manifest,
+  config,
+  root = '.',
+  fsImpl = fs,
+  write = false,
+  generatedAt = new Date().toISOString(),
+  reportFile = DEFAULT_REPORT_FILE,
+} = {}) {
+  if (!manifest || !Array.isArray(manifest.articles)) {
+    throw invalidManifest('Manifest must contain an articles array');
+  }
+  const articles = [...manifest.articles].sort((a, b) =>
+    String(a.originalFilename).localeCompare(String(b.originalFilename), config.build.sortLocale),
+  );
+  const columns = [...new Set(articles.map((a) => a.column).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, config.build.sortLocale),
+  );
+  const existingSlugs = new Set();
+  const existingPaths = new Set(articles.map((a) => toPosix(a.path)));
+  const items = [];
+  const conflictCounts = Object.fromEntries(Object.values(CONFLICT_CODES).map((code) => [code, 0]));
+  const written = [];
+
+  for (const entry of articles) {
+    const absolute = resolveFromRoot(root, entry.path, 'entry.path');
+    if (!fsImpl.existsSync(absolute)) {
+      throw invalidManifest(`Missing article: ${entry.path}`);
+    }
+    const content = fsImpl.readFileSync(absolute, 'utf8');
+    const result = normalizeEntry({
+      content,
+      entry,
+      columns,
+      titleMarker: config.build.titleMarker,
+      existingSlugs,
+      existingPaths,
+      allowWrite: write,
+    });
+    items.push(result);
+    for (const issue of result.issues) {
+      conflictCounts[issue.code] = (conflictCounts[issue.code] ?? 0) + 1;
+    }
+    if (result.writePath) {
+      const outAbsolute = resolveFromRoot(root, result.writePath, 'targetPath');
+      ensureDir(outAbsolute.replace(/[/\\][^/\\]+$/, ''));
+      fsImpl.writeFileSync(outAbsolute, result.updatedContent, 'utf8');
+      written.push(result.writePath);
+    }
+  }
+
+  const conflicts = items.flatMap((item) => item.issues);
+  const report = {
+    schemaVersion: NORMALIZE_REPORT_VERSION,
+    generatedAt,
+    count: items.length,
+    conflictCounts,
+    conflicts,
+    items: items.map(({ id, path, originalFilename, inferred, metadata, issues, targetPath, writePath, changed }) => ({
+      id,
+      path,
+      originalFilename,
+      inferred,
+      metadata,
+      issues,
+      targetPath,
+      writePath,
+      changed,
+    })),
+  };
+  if (reportFile) {
+    const reportPath = resolveFromRoot(root, reportFile, 'reportFile');
+    ensureDir(reportPath.replace(/[/\\][^/\\]+$/, ''));
+    fsImpl.writeFileSync(reportPath, formatJson(report, { pretty: true }), 'utf8');
+  }
+  return { report, written, conflicts, reportPath: reportFile ? resolveFromRoot(root, reportFile) : null };
+}
