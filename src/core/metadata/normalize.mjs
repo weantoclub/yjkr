@@ -224,3 +224,26 @@ export function normalizeCorpus({
   }
   return { report, written, conflicts, reportPath: reportFile ? resolveFromRoot(root, reportFile) : null };
 }
+
+/** Merge inferred metadata into a manifest without mutating existing entries. */
+export function annotateManifest(manifest, report) {
+  const byPath = new Map(report.items.map((item) => [item.path, item]));
+  return {
+    ...manifest,
+    articles: manifest.articles.map((entry) => {
+      const item = byPath.get(entry.path);
+      if (!item) return entry;
+      const { metadata } = item;
+      return {
+        ...entry,
+        title: metadata.title || entry.title,
+        year: metadata.year,
+        column: metadata.column,
+        topic: metadata.topic,
+        source: metadata.source,
+        slug: metadata.slug,
+        status: metadata.status,
+      };
+    }),
+  };
+}
