@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-const KNOWN_COMMANDS = new Set(['build', 'verify', 'index', 'inspect', 'help']);
+const KNOWN_COMMANDS = new Set(['build', 'verify', 'index', 'inspect', 'normalize', 'help']);
 
 export function parseCliArgs(argv) {
   const options = {
