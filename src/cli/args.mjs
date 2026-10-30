@@ -10,6 +10,8 @@ export function parseCliArgs(argv) {
     pretty: null,
     quiet: false,
     help: false,
+    write: false,
+    report: null,
     positional: [],
   };
   for (let i = 0; i < argv.length; i += 1) {
