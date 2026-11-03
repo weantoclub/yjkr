@@ -9,7 +9,7 @@ import {
   SCHEMA_VERSION,
   CHECKMARK,
 } from './constants.mjs';
-import { invalidConfig, invalidPath } from '../utils/errors.mjs';
+import { invalidConfig, invalidPath, ioError } from '../utils/errors.mjs';
 import { normalizeRelativePath, resolveFromRoot } from '../utils/paths.mjs';
 import { readJsonFile } from '../utils/json.mjs';
 
