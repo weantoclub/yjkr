@@ -12,6 +12,7 @@ import {
 import { invalidConfig, invalidPath, ioError } from '../utils/errors.mjs';
 import { normalizeRelativePath, resolveFromRoot } from '../utils/paths.mjs';
 import { readJsonFile } from '../utils/json.mjs';
+import { assertSafePath, readValidatedFile } from './validation/index.mjs';
 
 export const DEFAULT_CONFIG = {
   version: CONFIG_VERSION,
