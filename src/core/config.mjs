@@ -94,6 +94,9 @@ function validateBuildOptions(input) {
     throw invalidConfig(`Unsupported build.schemaVersion: ${String(input.schemaVersion)}`);
   }
   const idPrefix = requireString(input.idPrefix, 'build.idPrefix');
+  if (!/^[a-z][a-z0-9-]*$/.test(idPrefix)) {
+    throw invalidConfig('Config "build.idPrefix" must be lowercase alphanumeric with hyphens');
+  }
   const idHexLength = input.idHexLength;
   if (!Number.isInteger(idHexLength) || idHexLength < 4 || idHexLength > 64) {
     throw invalidConfig('Config "build.idHexLength" must be an integer between 4 and 64');
