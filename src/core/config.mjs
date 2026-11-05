@@ -166,7 +166,6 @@ export function loadConfig({ root = '.', configPath = null, fsImpl = fs } = {}) 
     'configPath',
   );
   const explicit = configPath !== null;
-  const absoluteConfig = resolveFromRoot(root, relativeConfigPath, 'configPath');
   if (!fsImpl.existsSync(absoluteConfig)) {
     if (explicit) {
       throw invalidConfig(`Missing config file: ${relativeConfigPath}`);
