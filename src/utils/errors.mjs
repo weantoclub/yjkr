@@ -3,8 +3,8 @@ import { ERROR_CODES, ERROR_EXIT_CODES, EXIT_CODES, LIMITS } from '../core/const
 export { ERROR_CODES, EXIT_CODES };
 
 /**
- * Domain error carrying a stable machine-readable code and optional details.
- * CLI catches these to produce concise diagnostics and non-zero exit codes.
+ * Domain error carrying a stable machine-readable code, structured details,
+ * a remediation hint and a deterministic CLI exit code.
  */
 export class ToolchainError extends Error {
   constructor(message, code = 'TOOLCHAIN_ERROR', details = null) {
