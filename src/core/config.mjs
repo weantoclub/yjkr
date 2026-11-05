@@ -132,6 +132,7 @@ function validateBuildOptions(input) {
     prettyJson: input.prettyJson,
     includeCategories: input.includeCategories,
     indexFields: [...input.indexFields],
+    limits,
   };
 }
 
