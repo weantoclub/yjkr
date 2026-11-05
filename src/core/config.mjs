@@ -172,7 +172,9 @@ export function loadConfig({ root = '.', configPath = null, fsImpl = fs } = {}) 
     }
     return validateConfig(DEFAULT_CONFIG);
   }
-  const raw = readJsonFile(absoluteConfig, fsImpl, `Config (${relativeConfigPath})`);
+  const raw = readJsonFile(absoluteConfig, fsImpl, `Config (${relativeConfigPath})`, {
+    maxBytes: LIMITS.MAX_CONFIG_BYTES,
+  });
   return validateConfig(raw);
 }
 
