@@ -136,6 +136,24 @@ function validateBuildOptions(input) {
   };
 }
 
+function validateLimits(input) {
+  if (input === undefined) return { ...LIMITS };
+  if (!isPlainObject(input)) {
+    throw invalidConfig('Config "build.limits" must be an object');
+  }
+  const limits = { ...LIMITS };
+  for (const [key, value] of Object.entries(input)) {
+    if (!(key in LIMITS)) {
+      throw invalidConfig(`Unsupported limit: build.limits.${key}`);
+    }
+    if (!Number.isInteger(value) || value <= 0) {
+      throw invalidConfig(`Config "build.limits.${key}" must be a positive integer`);
+    }
+    limits[key] = value;
+  }
+  return limits;
+}
+
 /**
  * Load config/toolchain.json relative to the project root.
  * When an explicit configPath is supplied it must exist; otherwise defaults are used
