@@ -1,3 +1,7 @@
+import { ERROR_CODES, ERROR_EXIT_CODES, EXIT_CODES, LIMITS } from '../core/constants.mjs';
+
+export { ERROR_CODES, EXIT_CODES };
+
 /**
  * Domain error carrying a stable machine-readable code and optional details.
  * CLI catches these to produce concise diagnostics and non-zero exit codes.
