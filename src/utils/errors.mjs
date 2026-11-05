@@ -7,7 +7,7 @@ export { ERROR_CODES, EXIT_CODES };
  * a remediation hint and a deterministic CLI exit code.
  */
 export class ToolchainError extends Error {
-  constructor(message, code = 'TOOLCHAIN_ERROR', details = null) {
+  constructor(message, code = ERROR_CODES.TOOLCHAIN_ERROR, details = null, hint = null) {
     super(message);
     this.name = 'ToolchainError';
     this.code = code;
