@@ -101,6 +101,7 @@ function validateBuildOptions(input) {
   if (!Number.isInteger(idHexLength) || idHexLength < 4 || idHexLength > 64) {
     throw invalidConfig('Config "build.idHexLength" must be an integer between 4 and 64');
   }
+  const limits = validateLimits(input.build.limits);
   const titleMarker = requireString(input.titleMarker, 'build.titleMarker');
   const sortLocale = requireString(input.sortLocale, 'build.sortLocale');
   if (typeof input.prettyJson !== 'boolean') {
