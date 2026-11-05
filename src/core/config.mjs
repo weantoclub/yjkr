@@ -160,9 +160,11 @@ function validateLimits(input) {
  * if the default file is absent (useful for minimal temporary test roots).
  */
 export function loadConfig({ root = '.', configPath = null, fsImpl = fs } = {}) {
-  const relativeConfigPath = configPath
-    ? normalizeRelativePath(configPath, 'configPath')
-    : DEFAULT_CONFIG_FILE;
+  const { absolute: absoluteConfig, normalized: relativeConfigPath } = assertSafePath(
+    root,
+    configPath ?? DEFAULT_CONFIG_FILE,
+    'configPath',
+  );
   const explicit = configPath !== null;
   const absoluteConfig = resolveFromRoot(root, relativeConfigPath, 'configPath');
   if (!fsImpl.existsSync(absoluteConfig)) {
