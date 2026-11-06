@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { LIMITS } from '../core/constants.mjs';
 import { invalidManifest, invalidConfig, ioError } from './errors.mjs';
 import { ensureDir } from './paths.mjs';
+import { readValidatedFile } from '../core/validation/index.mjs';
 
 /** Parse JSON text with a contextual error message. */
 export function parseJson(text, label = 'JSON') {
