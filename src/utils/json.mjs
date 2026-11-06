@@ -18,8 +18,17 @@ export function formatJson(value, { pretty = true } = {}) {
   return `${JSON.stringify(value, null, pretty ? 2 : 0)}\n`;
 }
 
-export function readJsonFile(filePath, fsImpl = fs, label = 'JSON') {
-  return parseJson(fsImpl.readFileSync(filePath, 'utf8'), label);
+export function readJsonFile(filePath, fsImpl = fs, label = 'JSON', {
+  maxBytes = LIMITS.MAX_FILE_BYTES,
+} = {}) {
+  const CodeError = label.toLowerCase().includes('manifest') ? invalidManifest : invalidConfig;
+  const { content } = readValidatedFile(filePath, {
+    fsImpl,
+    label,
+    maxBytes,
+    requireUtf8: true,
+  });
+  return parseJson(content, label, CodeError);
 }
 
 export function writeJsonFile(filePath, value, { pretty = true, fsImpl = fs } = {}) {
