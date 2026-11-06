@@ -45,7 +45,84 @@ export function invalidPath(message, details = null) {
 }
 
 export function invalidMetadata(message, details = null) {
-  return new ToolchainError(message, 'INVALID_METADATA', details);
+  return new ToolchainError(
+    message,
+    ERROR_CODES.INVALID_METADATA,
+    details,
+    'Check the "---" front-matter block fields (title, year, slug, status) and retry.',
+  );
+}
+
+export function invalidArgs(message, details = null) {
+  return new ToolchainError(
+    message,
+    ERROR_CODES.INVALID_ARGS,
+    details,
+    'Run "node src/cli/main.mjs help" to see supported commands and options.',
+  );
+}
+
+export function fileNotFound(filePath, label = 'file') {
+  return new ToolchainError(
+    `${label} not found: ${filePath}`,
+    ERROR_CODES.FILE_NOT_FOUND,
+    { filePath, label },
+    `Create ${filePath} or pass --root <dir> pointing to the directory that contains it.`,
+  );
+}
+
+export function emptyFile(filePath, label = 'file') {
+  return new ToolchainError(
+    `${label} is empty: ${filePath}`,
+    ERROR_CODES.EMPTY_FILE,
+    { filePath, label },
+    `Remove ${filePath} or populate it with valid content before running the toolchain.`,
+  );
+}
+
+export function invalidEncoding(filePath, label = 'file', details = {}) {
+  return new ToolchainError(
+    `${label} is not valid UTF-8: ${filePath}${details.byteOffset !== undefined ? ` (byte offset ${details.byteOffset})` : ''}`,
+    ERROR_CODES.INVALID_ENCODING,
+    { filePath, label, ...details },
+    `Re-encode ${filePath} as UTF-8 (without UTF-16 BOM) and retry.`,
+  );
+}
+
+export function fileTooLarge(filePath, size, maxBytes = LIMITS.MAX_FILE_BYTES, label = 'file') {
+  return new ToolchainError(
+    `${label} exceeds the ${maxBytes}-byte limit (${size} bytes): ${filePath}`,
+    ERROR_CODES.FILE_TOO_LARGE,
+    { filePath, label, size, maxBytes },
+    `Split ${filePath} into smaller files or raise the limit in config/toolchain.json (build.maxFileBytes).`,
+  );
+}
+
+export function missingManifestEntry(entryPath, details = {}) {
+  return new ToolchainError(
+    `Manifest references a missing article: ${entryPath}`,
+    ERROR_CODES.MISSING_MANIFEST_ENTRY,
+    { entryPath, ...details },
+    `Restore ${entryPath} or remove its entry from content/manifest.json, then run "node src/cli/main.mjs verify".`,
+  );
+}
+
+export function duplicateSlug(slug, paths = []) {
+  return new ToolchainError(
+    `Duplicate slug "${slug}"${paths.length ? ` across: ${paths.join(', ')}` : ''}`,
+    ERROR_CODES.DUPLICATE_SLUG,
+    { slug, paths },
+    'Give each article a unique "slug:" front-matter field or run normalize to generate collision-free slugs.',
+  );
+}
+
+export function ioError(message, details = null) {
+  return new ToolchainError(
+    message,
+    ERROR_CODES.IO_ERROR,
+    details,
+    'Check file permissions and available disk space, then retry the command.',
+  );
 }
 
 export function isToolchainError(error) {
