@@ -9,7 +9,7 @@ export function parseJson(text, label = 'JSON', CodeError = ioError) {
   try {
     return JSON.parse(text);
   } catch (error) {
-    throw new Error(`${label} is not valid JSON: ${error.message}`);
+    throw new CodeError(`${label} is not valid JSON: ${error.message}`);
   }
 }
 
