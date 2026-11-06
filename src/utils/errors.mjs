@@ -12,6 +12,8 @@ export class ToolchainError extends Error {
     this.name = 'ToolchainError';
     this.code = code;
     if (details !== null) this.details = details;
+    if (hint !== null) this.hint = hint;
+    this.exitCode = ERROR_EXIT_CODES[code] ?? EXIT_CODES.UNKNOWN;
   }
 }
 
