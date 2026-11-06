@@ -32,7 +32,15 @@ export function readJsonFile(filePath, fsImpl = fs, label = 'JSON', {
 }
 
 export function writeJsonFile(filePath, value, { pretty = true, fsImpl = fs } = {}) {
-  ensureDir(filePath.replace(/[/\\][^/\\]+$/, ''));
-  fsImpl.writeFileSync(filePath, formatJson(value, { pretty }), 'utf8');
+  const dirPath = filePath.replace(/[/\\][^/\\]+$/, '');
+  if (dirPath && dirPath !== filePath) ensureDir(dirPath);
+  try {
+    fsImpl.writeFileSync(filePath, formatJson(value, { pretty }), 'utf8');
+  } catch (error) {
+    throw ioError(`Cannot write JSON file: ${filePath} (${error.message})`, {
+      filePath,
+      code: error?.code,
+    });
+  }
   return filePath;
 }
