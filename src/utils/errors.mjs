@@ -128,3 +128,31 @@ export function ioError(message, details = null) {
 export function isToolchainError(error) {
   return error instanceof ToolchainError;
 }
+
+/** Attach a custom hint to any error while retaining its code and exit code. */
+export function withHint(error, hint) {
+  if (isToolchainError(error)) {
+    return new ToolchainError(error.message, error.code, error.details, hint);
+  }
+  return new ToolchainError(error.message, ERROR_CODES.TOOLCHAIN_ERROR, null, hint);
+}
+
+/** Convert any thrown value into a structured diagnostic record. */
+export function toDiagnostic(error) {
+  if (isToolchainError(error)) {
+    return {
+      code: error.code,
+      message: error.message,
+      hint: error.hint,
+      details: error.details,
+      exitCode: error.exitCode,
+    };
+  }
+  return {
+    code: ERROR_CODES.TOOLCHAIN_ERROR,
+    message: error instanceof Error ? error.message : String(error),
+    hint: 'Check the input files and configuration; re-run with --verbose for a stack trace.',
+    details: null,
+    exitCode: EXIT_CODES.UNKNOWN,
+  };
+}
