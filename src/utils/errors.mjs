@@ -18,7 +18,12 @@ export class ToolchainError extends Error {
 }
 
 export function invalidConfig(message, details = null) {
-  return new ToolchainError(message, 'INVALID_CONFIG', details);
+  return new ToolchainError(
+    message,
+    ERROR_CODES.INVALID_CONFIG,
+    details,
+    'Fix config/toolchain.json and re-run with --config <file> to validate.',
+  );
 }
 
 export function invalidManifest(message, details = null) {
