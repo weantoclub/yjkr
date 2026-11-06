@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import { LIMITS } from '../core/constants.mjs';
+import { invalidManifest, invalidConfig, ioError } from './errors.mjs';
 import { ensureDir } from './paths.mjs';
 
 /** Parse JSON text with a contextual error message. */
