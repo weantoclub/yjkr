@@ -36,7 +36,12 @@ export function invalidManifest(message, details = null) {
 }
 
 export function invalidPath(message, details = null) {
-  return new ToolchainError(message, 'INVALID_PATH', details);
+  return new ToolchainError(
+    message,
+    ERROR_CODES.INVALID_PATH,
+    details,
+    'Use project-relative paths inside the configured root; remove ".." segments and absolute prefixes.',
+  );
 }
 
 export function invalidMetadata(message, details = null) {
