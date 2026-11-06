@@ -27,7 +27,12 @@ export function invalidConfig(message, details = null) {
 }
 
 export function invalidManifest(message, details = null) {
-  return new ToolchainError(message, 'INVALID_MANIFEST', details);
+  return new ToolchainError(
+    message,
+    ERROR_CODES.INVALID_MANIFEST,
+    details,
+    'Run "node src/cli/main.mjs verify" for the full list of issues, then repair content/manifest.json or the article files.',
+  );
 }
 
 export function invalidPath(message, details = null) {
