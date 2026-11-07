@@ -130,3 +130,9 @@ export function assertNoDuplicateSlugs(entries, { field = 'slug' } = {}) {
   }
   return true;
 }
+
+/**
+ * Validate that every manifest entry points to an existing, non-empty, UTF-8
+ * article within articlesDir, and that no stored article is unindexed.
+ * Returns per-entry read results for reuse by callers.
+ */
