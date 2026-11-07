@@ -78,3 +78,17 @@ export function createLogger({
     },
   };
 }
+
+/** Format a diagnostic for human-readable CLI output. */
+export function formatDiagnostic(error) {
+  const diagnostic = toDiagnostic(error);
+  const lines = [`${diagnostic.code}: ${diagnostic.message}`];
+  if (diagnostic.hint) lines.push(`Hint: ${diagnostic.hint}`);
+  if (diagnostic.details && typeof diagnostic.details === 'object') {
+    const issues = diagnostic.details.issues;
+    if (Array.isArray(issues) && issues.length > 0) {
+      lines.push(...issues.map((issue) => `  - ${issue}`));
+    }
+  }
+  return lines.join('\n');
+}
