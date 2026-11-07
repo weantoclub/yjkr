@@ -84,3 +84,49 @@ export function assertUtf8(buffer, filePath, label = 'file') {
  * Unified guarded file read: path containment, existence, empty, size and UTF-8 checks.
  * Returns raw bytes plus the strictly decoded text when requireUtf8 is true.
  */
+export function readValidatedFile(filePath, {
+  fsImpl = fs,
+  label = 'file',
+  maxBytes = LIMITS.MAX_FILE_BYTES,
+  allowEmpty = false,
+  requireUtf8 = true,
+} = {}) {
+  let stat;
+  try {
+    stat = fsImpl.statSync(filePath);
+  } catch (error) {
+    if (error?.code === 'ENOENT') throw fileNotFound(filePath, label);
+    throw ioError(`Cannot stat ${label}: ${filePath} (${error.message})`, { filePath, code: error?.code });
+  }
+  if (stat.isDirectory()) {
+    throw ioError(`${label} is a directory, expected a file: ${filePath}`, { filePath });
+  }
+  if (stat.size > maxBytes) throw fileTooLarge(filePath, stat.size, maxBytes, label);
+  let buffer;
+  try {
+    buffer = fsImpl.readFileSync(filePath);
+  } catch (error) {
+    throw ioError(`Cannot read ${label}: ${filePath} (${error.message})`, { filePath, code: error?.code });
+  }
+  if (!allowEmpty) assertNonEmpty(buffer, filePath, label);
+  assertSizeLimit(buffer, maxBytes, filePath, label);
+  const content = requireUtf8 ? assertUtf8(buffer, filePath, label) : null;
+  return { buffer, content, filePath, size: buffer.length };
+}
+
+/** Ensure that no two manifest entries resolve to the same slug. */
+export function assertNoDuplicateSlugs(entries, { field = 'slug' } = {}) {
+  const bySlug = new Map();
+  for (const entry of entries) {
+    const slug = entry?.[field];
+    if (typeof slug !== 'string' || slug.trim() === '') continue;
+    const key = slug.trim();
+    const paths = bySlug.get(key) ?? [];
+    paths.push(entry.path ?? entry.originalFilename ?? entry.id ?? '<unknown>');
+    bySlug.set(key, paths);
+  }
+  for (const [slug, paths] of bySlug) {
+    if (paths.length > 1) throw duplicateSlug(slug, paths);
+  }
+  return true;
+}
