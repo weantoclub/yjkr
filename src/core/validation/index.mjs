@@ -136,3 +136,75 @@ export function assertNoDuplicateSlugs(entries, { field = 'slug' } = {}) {
  * article within articlesDir, and that no stored article is unindexed.
  * Returns per-entry read results for reuse by callers.
  */
+export function assertManifestEntriesPresent(manifest, {
+  root = '.',
+  articlesDir,
+  fsImpl = fs,
+  maxArticleBytes = LIMITS.MAX_ARTICLE_BYTES,
+  checkUnindexed = false,
+} = {}) {
+  if (!manifest || !Array.isArray(manifest.articles)) {
+    throw invalidManifest('Manifest must contain an articles array');
+  }
+  const issues = [];
+  const contents = new Map();
+  for (const entry of manifest.articles) {
+    const entryPath = entry?.path;
+    let relativePath;
+    let absolute;
+    try {
+      ({ normalized: relativePath, absolute } = assertSafePath(root, entryPath, 'entry.path'));
+      if (articlesDir) assertArticlePath(relativePath, articlesDir, 'entry.path');
+    } catch (error) {
+      issues.push(error.message);
+      continue;
+    }
+    try {
+      const result = readValidatedFile(absolute, {
+        fsImpl,
+        label: `Article (${relativePath})`,
+        maxBytes: maxArticleBytes,
+      });
+      contents.set(relativePath, result);
+    } catch (error) {
+      issues.push(error.message);
+    }
+  }
+
+  if (checkUnindexed && articlesDir) {
+    const dir = resolveFromRoot(root, articlesDir, 'articlesDir');
+    let names;
+    try {
+      names = fsImpl.readdirSync(dir, { withFileTypes: true })
+        .filter((item) => item.isFile() && item.name.endsWith('.md'))
+        .map((item) => item.name)
+        .sort();
+    } catch (error) {
+      if (error?.code !== 'ENOENT') {
+        issues.push(`Unable to list articles directory ${toPosix(articlesDir)}: ${error.message}`);
+      }
+      names = [];
+    }
+    const indexed = new Set(manifest.articles.map((entry) => String(entry?.path ?? '').split('/').pop()));
+    for (const name of names) {
+      if (!indexed.has(name)) {
+        issues.push(`Unindexed article file: ${toPosix(articlesDir)}/${name}`);
+      }
+    }
+  }
+
+  if (issues.length > 0) {
+    const message = `Corpus verification failed (${issues.length} issue(s)):\n- ${issues.join('\n- ')}`;
+    const missingOnly = issues.every((issue) => issue.includes('Manifest references a missing article'));
+    if (missingOnly) {
+      const first = missingManifestEntry(
+        manifest.articles.find((entry) =>
+          issues.some((issue) => issue.endsWith(String(entry?.path ?? ''))),
+        )?.path ?? '<unknown>',
+      );
+      throw new ToolchainError(message, first.code, { issues }, first.hint);
+    }
+    throw invalidManifest(message, { issues });
+  }
+  return contents;
+}
