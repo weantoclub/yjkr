@@ -14,6 +14,19 @@
     "sortLocale": "zh-Hans-CN",
     "prettyJson": true,
     "includeCategories": true,
-    "indexFields": ["id", "title", "source", "category", "path", "sha256", "size"]
+    "indexFields": ["id", "title", "source", "category", "path", "sha256", "size"],
+    "navigation": {
+      "enabled": true,
+      "generatedDir": "docs/generated",
+      "navigationFile": "docs/generated/navigation.json",
+      "categoryIndexFile": "docs/generated/categories/index.json",
+      "stateFile": "docs/generated/.build-state.json",
+      "incremental": true,
+      "urlEncoding": "percent",
+      "duplicateTitle": "suffix",
+      "brokenLink": "report",
+      "brokenAnchor": "report",
+      "maxLinkIssues": 1000
+    }
   }
 }
