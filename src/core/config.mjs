@@ -150,6 +150,7 @@ function validateBuildOptions(input) {
     includeCategories: input.includeCategories,
     indexFields: [...input.indexFields],
     limits,
+    navigation: validateNavigationOptions(input.navigation),
   };
 }
 
