@@ -35,6 +35,19 @@ export const DEFAULT_CONFIG = {
     prettyJson: true,
     includeCategories: true,
     indexFields: ['id', 'title', 'source', 'category', 'path', 'sha256', 'size'],
+    navigation: {
+      enabled: true,
+      generatedDir: DEFAULT_GENERATED_DIR,
+      navigationFile: DEFAULT_NAVIGATION_FILE,
+      categoryIndexFile: DEFAULT_CATEGORY_INDEX_FILE,
+      stateFile: DEFAULT_BUILD_STATE_FILE,
+      incremental: true,
+      urlEncoding: 'percent',
+      duplicateTitle: 'suffix',
+      brokenLink: 'report',
+      brokenAnchor: 'report',
+      maxLinkIssues: 1000,
+    },
   },
 };
 
