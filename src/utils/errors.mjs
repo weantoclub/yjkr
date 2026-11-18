@@ -116,6 +116,33 @@ export function duplicateSlug(slug, paths = []) {
   );
 }
 
+export function brokenLink(message, details = null) {
+  return new ToolchainError(
+    message,
+    ERROR_CODES.BROKEN_LINK,
+    details,
+    'Fix or remove the internal link, or set build.navigation.brokenLink to "report"/"ignore".',
+  );
+}
+
+export function brokenAnchor(message, details = null) {
+  return new ToolchainError(
+    message,
+    ERROR_CODES.BROKEN_ANCHOR,
+    details,
+    'Add the target heading or fix the #anchor, or set build.navigation.brokenAnchor to "report"/"ignore".',
+  );
+}
+
+export function invalidLink(message, details = null) {
+  return new ToolchainError(
+    message,
+    ERROR_CODES.INVALID_LINK,
+    details,
+    'Use a project-relative Markdown link without escaping the root, or set build.navigation.brokenLink to "ignore".',
+  );
+}
+
 export function ioError(message, details = null) {
   return new ToolchainError(
     message,
