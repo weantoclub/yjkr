@@ -19,3 +19,10 @@ export function slugifyTitle(title, { maxLength = 80, fallback = 'untitled' } = 
   const safe = base || fallback;
   return safe.length > maxLength ? safe.slice(0, maxLength).replace(/-+$/, '') || fallback : safe;
 }
+
+/**
+ * Encode a title segment according to the configured Chinese-title URL policy:
+ * - "percent": Chinese/special characters are percent-encoded (RFC 3986 path segment)
+ * - "literal": Unicode characters remain readable in the URL
+ * - "slug": ASCII/Unicode kebab-case slug without punctuation
+ */
