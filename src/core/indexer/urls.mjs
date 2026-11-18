@@ -50,3 +50,21 @@ export function decodeUrlSegment(segment) {
     return String(segment);
   }
 }
+
+/** Build the canonical relative URL for an article page (docs/generated/articles/<title>.html). */
+export function buildArticleUrl(entry, options = {}) {
+  const policy = options.urlEncoding ?? 'percent';
+  const title = String(entry?.displayTitle ?? entry?.title ?? '').trim() || entry?.id || 'untitled';
+  const segment = encodeTitleSegment(title, policy);
+  const suffix = entry?.titleSuffix ? `-${encodeTitleSegment(entry.titleSuffix, 'slug')}` : '';
+  const idSuffix = options.includeId !== false ? `-${entry?.id ?? 'unknown'}` : '';
+  return `articles/${segment}${suffix}${idSuffix}.html`;
+}
+
+/** Convert a generated relative URL into a readable literal display path. */
+export function prettyUrl(url) {
+  return String(url ?? '')
+    .split('/')
+    .map((part) => (part.endsWith('.html') ? `${decodeUrlSegment(part.slice(0, -5))}.html` : decodeUrlSegment(part)))
+    .join('/');
+}
