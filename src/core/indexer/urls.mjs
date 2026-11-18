@@ -26,3 +26,27 @@ export function slugifyTitle(title, { maxLength = 80, fallback = 'untitled' } = 
  * - "literal": Unicode characters remain readable in the URL
  * - "slug": ASCII/Unicode kebab-case slug without punctuation
  */
+export function encodeTitleSegment(title, policy = 'percent') {
+  const text = String(title ?? '').trim().replace(/\s+/g, ' ');
+  if (policy === 'literal') {
+    const safe = text.replace(INVALID_FILENAME_CHARS_RE, '-').replace(TRAILING_DOTS_SPACES_RE, '');
+    return safe || 'untitled';
+  }
+  if (policy === 'slug') {
+    return slugifyTitle(text);
+  }
+  if (policy === 'percent') {
+    const clean = text.replace(INVALID_FILENAME_CHARS_RE, '-').replace(TRAILING_DOTS_SPACES_RE, '');
+    return encodeURIComponent(clean || 'untitled');
+  }
+  throw invalidConfig(`Unsupported urlEncoding policy: ${String(policy)}`);
+}
+
+/** Decode a percent-encoded URL path segment, tolerating malformed sequences. */
+export function decodeUrlSegment(segment) {
+  try {
+    return decodeURIComponent(String(segment));
+  } catch {
+    return String(segment);
+  }
+}
