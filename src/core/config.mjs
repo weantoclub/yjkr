@@ -256,6 +256,10 @@ export function resolvePaths(config, root = '.') {
       manifestFile: resolveFromRoot(rootDir, validated.manifestFile, 'manifestFile'),
       outputDir: resolveFromRoot(rootDir, validated.outputDir, 'outputDir'),
       indexFile: resolveFromRoot(rootDir, validated.indexFile, 'indexFile'),
+      generatedDir: resolveFromRoot(rootDir, validated.build.navigation.generatedDir, 'generatedDir'),
+      navigationFile: resolveFromRoot(rootDir, validated.build.navigation.navigationFile, 'navigationFile'),
+      categoryIndexFile: resolveFromRoot(rootDir, validated.build.navigation.categoryIndexFile, 'categoryIndexFile'),
+      stateFile: resolveFromRoot(rootDir, validated.build.navigation.stateFile, 'stateFile'),
     };
   } catch (error) {
     throw invalidPath(`Unable to resolve configured paths: ${error.message}`);
