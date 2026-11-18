@@ -154,6 +154,53 @@ function validateBuildOptions(input) {
   };
 }
 
+export const NAVIGATION_POLICIES = Object.freeze({
+  urlEncoding: ['percent', 'literal', 'slug'],
+  duplicateTitle: ['suffix', 'error', 'first'],
+  brokenLink: ['report', 'error', 'ignore'],
+  brokenAnchor: ['report', 'error', 'ignore'],
+});
+
+function validateNavigationOptions(input) {
+  if (input === undefined) return { ...DEFAULT_CONFIG.build.navigation };
+  if (!isPlainObject(input)) {
+    throw invalidConfig('Config "build.navigation" must be an object');
+  }
+  const defaults = DEFAULT_CONFIG.build.navigation;
+  const nav = {
+    enabled: input.enabled ?? defaults.enabled,
+    generatedDir: requireRelativePath(input.generatedDir ?? defaults.generatedDir, 'build.navigation.generatedDir'),
+    navigationFile: requireRelativePath(input.navigationFile ?? defaults.navigationFile, 'build.navigation.navigationFile'),
+    categoryIndexFile: requireRelativePath(input.categoryIndexFile ?? defaults.categoryIndexFile, 'build.navigation.categoryIndexFile'),
+    stateFile: requireRelativePath(input.stateFile ?? defaults.stateFile, 'build.navigation.stateFile'),
+    incremental: input.incremental ?? defaults.incremental,
+    urlEncoding: input.urlEncoding ?? defaults.urlEncoding,
+    duplicateTitle: input.duplicateTitle ?? defaults.duplicateTitle,
+    brokenLink: input.brokenLink ?? defaults.brokenLink,
+    brokenAnchor: input.brokenAnchor ?? defaults.brokenAnchor,
+    maxLinkIssues: input.maxLinkIssues ?? defaults.maxLinkIssues,
+  };
+  if (typeof nav.enabled !== 'boolean' || typeof nav.incremental !== 'boolean') {
+    throw invalidConfig('Config "build.navigation.enabled" and "incremental" must be booleans');
+  }
+  for (const [key, allowed] of Object.entries(NAVIGATION_POLICIES)) {
+    if (!allowed.includes(nav[key])) {
+      throw invalidConfig(
+        `Config "build.navigation.${key}" must be one of: ${allowed.join(', ')}`,
+      );
+    }
+  }
+  if (!Number.isInteger(nav.maxLinkIssues) || nav.maxLinkIssues < 1 || nav.maxLinkIssues > 100000) {
+    throw invalidConfig('Config "build.navigation.maxLinkIssues" must be an integer between 1 and 100000');
+  }
+  for (const field of ['navigationFile', 'categoryIndexFile', 'stateFile']) {
+    if (!nav[field].startsWith(`${nav.generatedDir}/`)) {
+      throw invalidConfig(`Config "build.navigation.${field}" must be inside "build.navigation.generatedDir"`);
+    }
+  }
+  return nav;
+}
+
 function validateLimits(input) {
   if (input === undefined) return { ...LIMITS };
   if (!isPlainObject(input)) {
