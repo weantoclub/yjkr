@@ -11,6 +11,10 @@ export const ARTICLES_DIR = 'content/articles';
 export const DEFAULT_CONFIG_FILE = 'config/toolchain.json';
 export const CHECKMARK = '✅';
 export const DEFAULT_SORT_LOCALE = 'zh-Hans-CN';
+export const DEFAULT_GENERATED_DIR = 'docs/generated';
+export const DEFAULT_NAVIGATION_FILE = 'docs/generated/navigation.json';
+export const DEFAULT_CATEGORY_INDEX_FILE = 'docs/generated/categories/index.json';
+export const DEFAULT_BUILD_STATE_FILE = 'docs/generated/.build-state.json';
 
 export const ARTICLE_ID_RE = /^art-[0-9a-f]{12,}$/;
 export const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
