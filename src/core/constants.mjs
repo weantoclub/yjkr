@@ -1,6 +1,8 @@
 /** Shared constants for the content toolchain. */
 export const SCHEMA_VERSION = 1;
 export const INDEX_SCHEMA_VERSION = 1;
+export const NAVIGATION_SCHEMA_VERSION = 1;
+export const BUILD_STATE_SCHEMA_VERSION = 1;
 export const CONFIG_VERSION = 1;
 export const ID_PREFIX = 'art-';
 export const ID_HEX_LENGTH = 12;
