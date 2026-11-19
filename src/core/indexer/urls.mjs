@@ -68,3 +68,18 @@ export function prettyUrl(url) {
     .map((part) => (part.endsWith('.html') ? `${decodeUrlSegment(part.slice(0, -5))}.html` : decodeUrlSegment(part)))
     .join('/');
 }
+
+/** Resolve a relative URL target against a page location inside generatedDir. */
+export function resolveGeneratedUrl(fromPage, target) {
+  const clean = decodeUrlSegment(String(target).split(/[?#]/)[0]);
+  if (!clean || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(clean)) return null;
+  const baseParts = String(fromPage ?? '').replace(/\\/g, '/').split('/');
+  baseParts.pop();
+  const parts = clean.startsWith('/') ? [] : baseParts;
+  for (const part of clean.split('/')) {
+    if (!part || part === '.') continue;
+    if (part === '..') parts.pop();
+    else parts.push(part);
+  }
+  return parts.join('/');
+}
