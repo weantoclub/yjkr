@@ -45,3 +45,8 @@ export function extractLinks(content) {
   }
   return links;
 }
+
+/** True for absolute URLs, protocol-relative URLs, and mailto-style links. */
+export function isExternalTarget(target) {
+  return /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(String(target ?? '').trim());
+}
