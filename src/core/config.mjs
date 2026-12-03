@@ -12,6 +12,7 @@ import {
   DEFAULT_NAVIGATION_FILE,
   DEFAULT_CATEGORY_INDEX_FILE,
   DEFAULT_BUILD_STATE_FILE,
+  LIMITS,
 } from './constants.mjs';
 import { invalidConfig, invalidPath, ioError } from '../utils/errors.mjs';
 import { normalizeRelativePath, resolveFromRoot } from '../utils/paths.mjs';
