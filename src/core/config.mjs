@@ -71,6 +71,13 @@ function requireRelativePath(value, key) {
   }
 }
 
+/** Config "root" may point at the project root itself ("."). */
+function requireRootPath(value, key) {
+  const text = requireString(value, key);
+  if (text === '.' || text === './') return '.';
+  return requireRelativePath(text, key);
+}
+
 /**
  * Validate and normalize a toolchain config object.
  * All path fields are normalized to POSIX relative paths and checked for escapes.
