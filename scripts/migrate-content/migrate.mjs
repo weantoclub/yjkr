@@ -159,7 +159,7 @@ export function rollback({ root }) {
     throw new Error(`Missing manifest: ${manifestPath}`);
   }
   const manifest = deserializeManifest(fs.readFileSync(manifestPath, 'utf8'));
-  const rootFiles = listRootArticles(root, fs);
+  const rootFiles = new Set(listRootArticles(root, fs));
   for (const entry of manifest.articles) {
     if (rootFiles.includes(entry.originalFilename)) {
       throw new Error(`Cannot rollback: root filename already exists: ${entry.originalFilename}`);
