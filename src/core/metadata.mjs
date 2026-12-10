@@ -19,6 +19,9 @@ export function parseArticleFilename(filename, { sourceRequired = true } = {}) {
     if (sourceRequired) {
       throw new Error(`Cannot extract source tag from filename: ${base}`);
     }
+    if (!stem.trim()) {
+      throw new Error(`Empty title in filename: ${base}`);
+    }
     return {
       originalFilename: base,
       category: null,
