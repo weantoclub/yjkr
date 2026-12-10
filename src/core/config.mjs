@@ -91,7 +91,7 @@ export function validateConfig(input) {
   }
   const config = {
     version: CONFIG_VERSION,
-    root: requireRelativePath(input.root ?? '.', 'root'),
+    root: requireRootPath(input.root ?? '.', 'root'),
     contentDir: requireRelativePath(input.contentDir, 'contentDir'),
     articlesDir: requireRelativePath(input.articlesDir, 'articlesDir'),
     manifestFile: requireRelativePath(input.manifestFile, 'manifestFile'),
