@@ -15,7 +15,7 @@ export function parseArticleFilename(filename, { sourceRequired = true } = {}) {
   }
   const stem = base.slice(1, -'.md'.length);
   const dashIndex = stem.lastIndexOf('-');
-  if (dashIndex <= 0) {
+  if (dashIndex < 0) {
     if (sourceRequired) {
       throw new Error(`Cannot extract source tag from filename: ${base}`);
     }
