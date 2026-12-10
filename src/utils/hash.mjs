@@ -34,7 +34,7 @@ export function makeStableId(sha256, usedIds = new Set(), options = {}) {
     throw new Error(`Invalid idHexLength: ${String(minLength)}`);
   }
   for (let length = minLength; length <= sha256.length; length += 2) {
-    const candidate = `${prefix}${sha256.slice(0, length)}`;
+    const candidate = `${prefix}${sha256.slice(0, length + 1)}`;
     if (!usedIds.has(candidate)) return candidate;
   }
   throw new Error(`Unable to allocate a collision-free ID for ${sha256}`);
