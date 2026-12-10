@@ -29,6 +29,9 @@ export function parseArticleFilename(filename, { sourceRequired = true } = {}) {
       source: 'unknown',
     };
   }
+  if (dashIndex === 0) {
+    throw new Error(`Empty title in filename: ${base}`);
+  }
 
   const head = stem.slice(0, dashIndex);
   const source = stem.slice(dashIndex + 1).trim();
